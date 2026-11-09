@@ -825,7 +825,7 @@ async function sendBilan(){
     ].join('\n');
     await sb.functions.invoke('send-email',{body:{
       type:    'custom',
-      to:      'mathieunzita@gmail.com',
+      to:      'mathieunzita60@gmail.com',
       name:    'Mathieu',
       subject: '📋 Nouveau bilan — ' + data.nom_prenom + ' (' + (data.niveau||'?') + ')',
       message: bilanMsg
