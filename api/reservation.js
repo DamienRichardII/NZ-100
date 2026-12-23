@@ -6,7 +6,7 @@
  * Variables d'environnement Vercel :
  *   RESEND_API_KEY  (obligatoire)
  *   ADMIN_EMAIL     (défaut : mathieunzita60@gmail.com)
- *   FROM_EMAIL      (défaut : notifications@nz-100.fr — domaine vérifié dans Resend)
+ *   FROM_EMAIL      (défaut : notifications@nz-100.com — domaine vérifié dans Resend)
  */
 
 const esc = (s) => String(s == null ? '' : s)
@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
 
   const KEY   = process.env.RESEND_API_KEY;
   const ADMIN = process.env.ADMIN_EMAIL || 'mathieunzita60@gmail.com';
-  const FROM  = process.env.FROM_EMAIL  || 'notifications@nz-100.fr';
+  const FROM  = process.env.FROM_EMAIL  || 'notifications@nz-100.com';
   if (!KEY) {
     console.error('[reservation] RESEND_API_KEY manquante');
     return res.status(500).json({ ok: false, error: 'config' });
