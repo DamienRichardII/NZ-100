@@ -624,6 +624,8 @@ window.NZ = {
   signOutClient,
   // Contact
   insertLead,
+  // Réservation basket
+  submitBookingRequest,
   // Messagerie
   sendMessage,
   fetchMessages,
