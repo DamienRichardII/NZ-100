@@ -691,8 +691,6 @@ body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;pointe
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/js/supabaseClient.js?v=booking-v3"></script>
 <script>
 // ─── STRIPE PAYMENT LINK ──────────────────────────────────────────
 // Phase 1 : Payment Link statique. Remplacer par le vrai lien Stripe.
@@ -726,20 +724,8 @@ let _calAvailLoaded = {}; // mois déjà chargés { 'YYYY-M': true }
 async function _loadAvailForMonth(year, month) {
   const key = year + '-' + month;
   if (_calAvailLoaded[key]) return; // déjà en cache
-  const sb = window.NZ && window.NZ._sb;
-  if (!sb) return;
-  const fromStr = year + '-' + String(month+1).padStart(2,'0') + '-01';
-  const toStr   = new Date(year, month+1, 0).toISOString().split('T')[0];
-  try {
-    const { data } = await sb.from('calendar_availability')
-      .select('date, is_available, note')
-      .gte('date', fromStr).lte('date', toStr);
-    (data || []).forEach(row => { _calAvailCache[row.date] = row; });
-    _calAvailLoaded[key] = true;
-    renderCalendar(); // re-render avec données réelles
-  } catch(e) {
-    console.warn('[NZ] calendar_availability:', e.message);
-  }
+  // Plus de Supabase : toutes les dates futures sont proposées.
+  _calAvailLoaded[key] = true;
 }
 
 function _isDateAvailable(year, month, day) {
@@ -879,25 +865,28 @@ async function submitResa(e){
   const isoDate=selectedDate.toISOString().split('T')[0];
 
   let success=false;
-  if(window.NZ&&window.NZ.submitBookingRequest){
-    const result=await window.NZ.submitBookingRequest({
-      name:(prenom+' '+nom).trim(),
-      email:email.trim().toLowerCase(),
-      phone:tel||null,
-      session_type:objectif||'Coaching basket individuel',
-      preferred_date:isoDate+' '+selectedCreneau,
-      message:details||null
+  try{
+    const resp=await fetch('/api/reservation',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        name:(prenom+' '+nom).trim(),
+        email:email.trim().toLowerCase(),
+        phone:tel||'',
+        service:objectif||'Coaching basket individuel',
+        date:isoDate,
+        time:selectedCreneau,
+        details:details||''
+      })
     });
-    success=result.success;
-    if(!success){
-      btn.disabled=false;btn.textContent='Envoyer ma demande de réservation';
-      alert('Une erreur est survenue. Merci de réessayer ou de me contacter directement.');
-      return;
-    }
-  } else {
-    console.error('[NZ Booking] window.NZ indisponible — Supabase non chargé.');
-    btn.disabled=false; btn.textContent='Envoyer ma demande de réservation';
-    alert("Réservation indisponible pour le moment. Merci de réessayer ou de contacter Mathieu directement.");
+    const j=await resp.json().catch(()=>({}));
+    success=resp.ok&&j.ok===true;
+  }catch(err){
+    console.error('[NZ Booking] /api/reservation:',err);
+  }
+  if(!success){
+    btn.disabled=false;btn.textContent='Envoyer ma demande de réservation';
+    alert('Une erreur est survenue. Merci de réessayer ou de contacter Mathieu directement par email : mathieunzita60@gmail.com');
     return;
   }
 
